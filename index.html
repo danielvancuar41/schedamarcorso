@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marco — Fitness Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --bg2: #141417;
+    --bg3: #1c1c21;
+    --card: #1e1e24;
+    --card2: #252530;
+    --border: #2e2e3a;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --accent3: #47b8ff;
+    --text: #f0f0f5;
+    --text2: #9090a0;
+    --text3: #5a5a6a;
+    --green: #4ade80;
+    --red: #f87171;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── LOGIN ─────────────────────────────── */
+  #login-screen {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    flex-direction: column;
+  }
+
+  .login-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 48px 56px;
+    width: 380px;
+    text-align: center;
+  }
+
+  .login-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: var(--accent);
+    letter-spacing: 4px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .login-sub {
+    color: var(--text2);
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+
+  .login-box input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    letter-spacing: 2px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .login-box input:focus { border-color: var(--accent); }
+
+  .login-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .login-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+  .login-btn:active { transform: translateY(0); }
+
+  .login-error {
+    color: var(--red);
+    font-size: 12px;
+    margin-top: 10px;
+    min-height: 18px;
+  }
+
+  /* ── APP SHELL ──────────────────────────── */
+  #app { display: none; min-height: 100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 220px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 28px 0;
+    z-index: 50;
+  }
+
+  .sidebar-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    padding: 0 24px 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-logo span { color: var(--text2); font-size: 12px; display: block; font-family: 'DM Sans', sans-serif; letter-spacing: 1px; margin-top: 2px; }
+
+  .nav-section { padding: 24px 16px 8px; color: var(--text3); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 24px;
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    margin: 1px 0;
+  }
+
+  .nav-item:hover { color: var(--text); background: var(--bg3); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(232,255,71,0.05); }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .logout-btn {
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* MAIN CONTENT */
+  .main {
+    margin-left: 220px;
+    padding: 32px 40px;
+    min-height: 100vh;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header {
+    margin-bottom: 32px;
+  }
+
+  .page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    letter-spacing: 2px;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .page-sub { color: var(--text2); font-size: 14px; margin-top: 6px; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* ── ALIMENTAZIONE ──────────────────────── */
+  .day-tabs {
+    display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap;
+  }
+
+  .day-tab {
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .day-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .day-tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  .meal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .meal-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+
+  .meal-name {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .meal-items { list-style: none; }
+
+  .meal-items li {
+    font-size: 13px;
+    color: var(--text);
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+
+  .meal-items li:last-child { border-bottom: none; }
+
+  .meal-items li::before {
+    content: '→';
+    color: var(--accent);
+    font-size: 11px;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  /* ALTERNATIVE */
+  .alt-toggle {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--accent3);
+    cursor: pointer;
+    text-decoration: underline;
+    display: block;
+  }
+
+  .alt-content {
+    display: none;
+    margin-top: 10px;
+    padding: 10px;
+    background: rgba(71,184,255,0.06);
+    border: 1px solid rgba(71,184,255,0.15);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .alt-content.open { display: block; }
+
+  /* SPESA */
+  .shopping-tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+  .shopping-tab {
+    padding: 8px 20px; border-radius: 8px; cursor: pointer;
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text2); font-size: 13px; font-weight: 500; transition: all 0.15s;
+  }
+  .shopping-tab:hover { border-color: var(--accent2); color: var(--accent2); }
+  .shopping-tab.active { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+  .shopping-section { margin-bottom: 24px; }
+
+  .shopping-category-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+
+  .shopping-category {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px; letter-spacing: 2px; color: var(--accent2);
+  }
+
+  .shopping-items { display: flex; flex-direction: column; gap: 6px; }
+
+  .shopping-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .shopping-item:hover { border-color: var(--accent); }
+
+  .shopping-item.checked {
+    opacity: 0.45;
+    text-decoration: line-through;
+    color: var(--text2);
+  }
+
+  .check-box {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .shopping-item.checked .check-box {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .shopping-item.checked .check-box::after { content: '✓'; color: #000; font-size: 11px; font-weight: bold; }
+
+  .shopping-item-name { font-size: 14px; flex: 1; }
+  .shopping-item-qty { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+  .shopping-del-item {
+    background: none; border: none; color: var(--text3); cursor: pointer;
+    font-size: 14px; padding: 2px 6px; border-radius: 4px; transition: color 0.15s;
+    opacity: 0; pointer-events: none;
+  }
+  .shopping-item:hover .shopping-del-item { opacity: 1; pointer-events: all; }
+  .shopping-del-item:hover { color: var(--red); }
+
+  .add-shopping-item-row {
+    display: flex; gap: 8px; margin-top: 10px;
+  }
+  .add-shopping-item-row input {
+    flex: 1; background: var(--bg3); border: 1px dashed var(--border);
+    border-radius: 8px; padding: 8px 12px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none;
+    transition: border-color 0.15s;
+  }
+  .add-shopping-item-row input:focus { border-color: var(--accent); border-style: solid; }
+  .add-shopping-item-row input::placeholder { color: var(--text3); }
+
+  .mini-add-btn {
+    padding: 8px 14px; background: var(--accent); color: #000;
+    border: none; border-radius: 8px; font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px; letter-spacing: 1px; cursor: pointer; transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+  .mini-add-btn:hover { opacity: 0.85; }
+
+  .add-custom-cat-row {
+    display: flex; gap: 8px; margin-bottom: 24px;
+  }
+  .add-custom-cat-row input {
+    flex: 1; background: var(--bg3); border: 1px dashed var(--border);
+    border-radius: 8px; padding: 10px 14px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none;
+    transition: border-color 0.15s;
+  }
+  .add-custom-cat-row input:focus { border-color: var(--accent2); border-style: solid; }
+
+  .reset-shopping {
+    padding: 10px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 16px;
+  }
+
+  .reset-shopping:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ── MODAL OVERLAY ──────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    width: 520px;
+    max-width: 92vw;
+    max-height: 85vh;
+    overflow-y: auto;
+    transform: translateY(12px);
+    transition: transform 0.2s;
+    position: relative;
+  }
+  .modal-overlay.open .modal-box { transform: translateY(0); }
+
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: none; border: none; color: var(--text2);
+    font-size: 20px; cursor: pointer; padding: 4px 8px;
+    border-radius: 6px; transition: color 0.15s;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px; letter-spacing: 2px; color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .modal-subtitle { font-size: 12px; color: var(--text3); margin-bottom: 20px; letter-spacing: 1px; text-transform: uppercase; }
+
+  .tip-section { margin-bottom: 18px; }
+  .tip-section-title {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent2); margin-bottom: 8px; font-weight: 600;
+  }
+  .tip-section p { font-size: 13px; color: var(--text2); line-height: 1.7; }
+  .tip-section ul { padding-left: 16px; }
+  .tip-section ul li { font-size: 13px; color: var(--text2); line-height: 1.8; }
+
+  .modal-form-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .modal-form-row .form-group { flex: 1; }
+
+  .modal-save-btn {
+    width: 100%; padding: 12px;
+    background: var(--accent); color: #000; border: none;
+    border-radius: 8px; font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px; letter-spacing: 2px; cursor: pointer;
+    margin-top: 8px; transition: opacity 0.15s;
+  }
+  .modal-save-btn:hover { opacity: 0.85; }
+
+  .modal-danger-btn {
+    width: 100%; padding: 10px;
+    background: transparent; color: var(--red);
+    border: 1px solid var(--red); border-radius: 8px;
+    font-size: 13px; cursor: pointer; margin-top: 8px;
+    transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+  }
+  .modal-danger-btn:hover { background: rgba(248,113,113,0.1); }
+
+  .ex-name-clickable {
+    cursor: pointer; text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+  .ex-name-clickable:hover { color: var(--accent3); }
+
+  .ex-edit-btn {
+    background: none; border: none; color: var(--text3);
+    cursor: pointer; font-size: 13px; padding: 3px 7px;
+    border-radius: 5px; transition: color 0.15s; flex-shrink: 0;
+  }
+  .ex-edit-btn:hover { color: var(--accent); }
+
+  /* ── ALLENAMENTO ────────────────────────── */
+  .workout-day-selector {
+    display: flex; gap: 12px; margin-bottom: 28px;
+  }
+
+  .workout-day-btn {
+    flex: 1;
+    padding: 16px;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .workout-day-btn:hover { border-color: var(--accent2); }
+
+  .workout-day-btn.active {
+    border-color: var(--accent2);
+    background: rgba(255,107,53,0.08);
+  }
+
+  .workout-day-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+  }
+
+  .workout-day-muscles {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+
+  .exercise-group { margin-bottom: 28px; }
+
+  .group-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .exercise-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 14px;
+    transition: all 0.15s;
+  }
+
+  .exercise-item.done {
+    border-color: var(--green);
+    background: rgba(74,222,128,0.05);
+  }
+
+  .ex-check {
+    width: 22px; height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .exercise-item.done .ex-check {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .exercise-item.done .ex-check::after { content: '✓'; color: #000; font-size: 12px; font-weight: bold; }
+
+  .ex-info { flex: 1; }
+  .ex-name { font-size: 14px; font-weight: 500; }
+  .ex-detail { font-size: 12px; color: var(--text2); margin-top: 2px; font-family: 'DM Mono', monospace; }
+
+  .ex-tag {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .ex-tag.multi { background: rgba(232,255,71,0.12); color: var(--accent); }
+  .ex-tag.mono { background: rgba(71,184,255,0.12); color: var(--accent3); }
+
+  /* ── PROGRESSI ──────────────────────────── */
+  .progress-form {
+    display: grid; grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 12px; align-items: end; margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .form-group input, .form-group select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+  .form-group select option { background: var(--bg3); }
+
+  .add-btn {
+    padding: 10px 20px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+
+  .add-btn:hover { opacity: 0.85; }
+
+  .progress-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .progress-table th {
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+
+  .progress-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(46,46,58,0.5);
+    vertical-align: middle;
+  }
+
+  .progress-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .progress-table .pr-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    background: rgba(232,255,71,0.12);
+    color: var(--accent);
+    border-radius: 20px;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+
+  .delete-row {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+
+  .delete-row:hover { color: var(--red); }
+
+  /* ── CORPO ──────────────────────────────── */
+  .body-form {
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto;
+    gap: 12px; align-items: end; margin-bottom: 24px;
+  }
+
+  .body-entries {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .body-entry-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    position: relative;
+  }
+
+  .body-entry-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .body-entry-weight {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .body-entry-weight span { font-size: 16px; color: var(--text2); }
+
+  .body-entry-note {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  .body-entry-del {
+    position: absolute; top: 12px; right: 12px;
+    background: none; border: none; color: var(--text3);
+    cursor: pointer; font-size: 14px; padding: 4px;
+    transition: color 0.15s;
+  }
+
+  .body-entry-del:hover { color: var(--red); }
+
+  /* ── STAT BAR ───────────────────────────── */
+  .stat-row {
+    display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap;
+  }
+
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 22px;
+    flex: 1; min-width: 140px;
+  }
+
+  .stat-label { font-size: 10px; letter-spacing: 2px; color: var(--text3); text-transform: uppercase; }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--accent); margin-top: 4px; }
+  .stat-unit { font-size: 14px; color: var(--text2); }
+
+  /* WORKOUT RESET */
+  .workout-actions { display: flex; gap: 12px; margin-bottom: 20px; }
+
+  .action-btn {
+    padding: 10px 18px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .action-btn.danger:hover { border-color: var(--red); color: var(--red); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* RPE TABLE */
+  .rpe-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .rpe-table th, .rpe-table td { padding: 8px 12px; border: 1px solid var(--border); text-align: center; }
+  .rpe-table th { background: var(--bg3); font-size: 11px; letter-spacing: 1px; color: var(--text2); }
+  .rpe-10 { background: rgba(248,113,113,0.2); color: var(--red); font-weight: bold; }
+  .rpe-9 { background: rgba(248,113,113,0.12); color: #ffa07a; }
+  .rpe-8 { background: rgba(250,204,21,0.1); color: #fbbf24; }
+  .rpe-7 { background: rgba(74,222,128,0.1); color: var(--green); }
+  .rpe-6 { background: rgba(74,222,128,0.15); color: var(--green); }
+
+  @media (max-width: 900px) {
+    .sidebar { width: 60px; }
+    .sidebar-logo, .nav-section, .nav-item span, .sidebar-bottom { display: none; }
+    .main { margin-left: 60px; padding: 20px; }
+    .meal-grid, .grid2, .grid3 { grid-template-columns: 1fr; }
+    .progress-form, .body-form { grid-template-columns: 1fr 1fr; }
+    .workout-day-selector { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">MARCO</div>
+    <div class="login-sub">Fitness Dashboard</div>
+    <input type="password" id="pw-input" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">ENTRA</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">MARCO <span>Fitness Tracker</span></div>
+
+    <div class="nav-section">Alimentazione</div>
+    <div class="nav-item active" onclick="showPage('piani')" id="nav-piani">
+      <span class="icon">🍽️</span><span>Piani Pasto</span>
+    </div>
+    <div class="nav-item" onclick="showPage('spesa')" id="nav-spesa">
+      <span class="icon">🛒</span><span>Lista Spesa</span>
+    </div>
+
+    <div class="nav-section">Allenamento</div>
+    <div class="nav-item" onclick="showPage('workout')" id="nav-workout">
+      <span class="icon">💪</span><span>Scheda</span>
+    </div>
+    <div class="nav-item" onclick="showPage('progressi')" id="nav-progressi">
+      <span class="icon">📈</span><span>Progressi</span>
+    </div>
+
+    <div class="nav-section">Corpo</div>
+    <div class="nav-item" onclick="showPage('corpo')" id="nav-corpo">
+      <span class="icon">⚖️</span><span>Monitoraggio</span>
+    </div>
+
+    <div class="nav-section">Info</div>
+    <div class="nav-item" onclick="showPage('metodiche')" id="nav-metodiche">
+      <span class="icon">📖</span><span>Metodiche</span>
+    </div>
+
+    <div class="sidebar-bottom">
+      <button class="logout-btn" onclick="doLogout()">Esci</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ── PIANI PASTO ── -->
+    <div id="page-piani" class="page active">
+      <div class="page-header">
+        <div class="page-title">Piano Alimentare</div>
+        <div class="page-sub">Clicca su un giorno per vedere i pasti. Clicca "Alternative" per varianti.</div>
+      </div>
+
+      <div class="day-tabs" id="day-tabs"></div>
+      <div id="meal-content"></div>
+    </div>
+
+    <!-- ── SPESA ── -->
+    <div id="page-spesa" class="page">
+      <div class="page-header">
+        <div class="page-title">Lista Spesa</div>
+        <div class="page-sub">Lista consigliata dal tuo piano nutrizionale + lista personalizzata. Spunta mentre fai la spesa.</div>
+      </div>
+      <div class="shopping-tabs">
+        <div class="shopping-tab active" id="stab-consigliata" onclick="switchShoppingTab('consigliata')">📋 Lista Consigliata</div>
+        <div class="shopping-tab" id="stab-custom" onclick="switchShoppingTab('custom')">✏️ Lista Personalizzata</div>
+      </div>
+      <div id="shopping-consigliata"></div>
+      <div id="shopping-custom" style="display:none"></div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:16px;">
+        <button class="reset-shopping" onclick="resetShopping()">↺ Deseleziona tutto</button>
+      </div>
+    </div>
+
+    <!-- ── WORKOUT ── -->
+    <div id="page-workout" class="page">
+      <div class="page-header">
+        <div class="page-title">Scheda Allenamento</div>
+        <div class="page-sub">Seleziona la sessione e spunta gli esercizi completati.</div>
+      </div>
+
+      <div class="workout-day-selector" id="workout-days"></div>
+
+      <div class="workout-actions">
+        <button class="action-btn" onclick="completeAllExercises()">✓ Segna tutti come fatti</button>
+        <button class="action-btn danger" onclick="resetWorkout()">↺ Reset sessione</button>
+        <button class="action-btn" onclick="openAddExerciseModal()" style="margin-left:auto; border-color:var(--accent); color:var(--accent)">+ Aggiungi esercizio</button>
+      </div>
+
+      <div id="workout-content"></div>
+    </div>
+
+    <!-- ── PROGRESSI ── -->
+    <div id="page-progressi" class="page">
+      <div class="page-header">
+        <div class="page-title">Progressi Pesistica</div>
+        <div class="page-sub">Registra i tuoi carichi. Verranno evidenziati i tuoi PR (Personal Record).</div>
+      </div>
+
+      <div class="card" style="margin-bottom: 24px;">
+        <div class="card-title">AGGIUNGI ALLENAMENTO</div>
+        <div class="progress-form">
+          <div class="form-group">
+            <label>Data</label>
+            <input type="date" id="prog-date">
+          </div>
+          <div class="form-group">
+            <label>Esercizio</label>
+            <select id="prog-exercise">
+              <option value="">Seleziona...</option>
+              <optgroup label="PETTORALI">
+                <option>Spinte manubri P.P</option>
+                <option>Spinte manubri P.I 30°</option>
+                <option>Croci manubri P.I 30°</option>
+                <option>Pectoral machine</option>
+              </optgroup>
+              <optgroup label="BICIPITI">
+                <option>Curl piedi bilanciere EZ</option>
+                <option>Spyder curl panca 30°</option>
+                <option>Panca scott bil Ez</option>
+                <option>Curl panca 70°</option>
+              </optgroup>
+              <optgroup label="TRICIPITI">
+                <option>French press cavo basso</option>
+                <option>Push down inverso</option>
+                <option>Pushdown corda</option>
+                <option>DIP su panca</option>
+              </optgroup>
+              <optgroup label="GAMBE">
+                <option>Squat multipower</option>
+                <option>Pressa 45°</option>
+                <option>Leg extension</option>
+                <option>Leg curl</option>
+                <option>Calf alla pressa</option>
+              </optgroup>
+              <optgroup label="SPALLE">
+                <option>Military press</option>
+                <option>Alzate frontali</option>
+                <option>Alzate laterali</option>
+                <option>Alzate posteriori</option>
+              </optgroup>
+              <optgroup label="DORSALI">
+                <option>Lat machine Trazy bar</option>
+                <option>Rematore bilancere</option>
+                <option>Vertical traction</option>
+                <option>T-Bar</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Carico (kg)</label>
+            <input type="number" id="prog-weight" placeholder="es. 60" step="0.5">
+          </div>
+          <div class="form-group">
+            <label>Note (serie x reps)</label>
+            <input type="text" id="prog-note" placeholder="es. 4x8">
+          </div>
+          <button class="add-btn" onclick="addProgress()">+ AGGIUNGI</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">STORICO</div>
+        <div style="overflow-x: auto;">
+          <table class="progress-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Esercizio</th>
+                <th>Carico</th>
+                <th>Note</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="progress-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CORPO ── -->
+    <div id="page-corpo" class="page">
+      <div class="page-header">
+        <div class="page-title">Monitoraggio Fisico</div>
+        <div class="page-sub">Tieni traccia del peso e delle note nel tempo.</div>
+      </div>
+
+      <div id="body-stats" class="stat-row"></div>
+
+      <div class="card" style="margin-bottom: 24px;">
+        <div class="card-title">AGGIUNGI MISURAZIONE</div>
+        <div class="body-form">
+          <div class="form-group">
+            <label>Data</label>
+            <input type="date" id="body-date">
+          </div>
+          <div class="form-group">
+            <label>Peso (kg)</label>
+            <input type="number" id="body-weight" placeholder="es. 75.5" step="0.1">
+          </div>
+          <div class="form-group" style="flex:2">
+            <label>Foto (opzionale)</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <label for="body-photo-file" style="
+                flex:1; padding:9px 12px; background:var(--bg3);
+                border:1px dashed var(--border); border-radius:8px;
+                cursor:pointer; font-size:13px; color:var(--text3);
+                transition:border-color 0.15s; text-align:center;
+                display:block; line-height:1.4;
+              " id="body-photo-label">📷 Carica foto...</label>
+              <input type="file" id="body-photo-file" accept="image/*" style="display:none" onchange="previewBodyPhoto(event)">
+            </div>
+            <div id="body-photo-preview" style="margin-top:6px; display:none;">
+              <img id="body-photo-img" style="max-height:60px; border-radius:6px; border:1px solid var(--border)">
+              <button onclick="clearBodyPhoto()" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:12px;margin-left:8px;">✕ Rimuovi</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Note</label>
+            <input type="text" id="body-note" placeholder="come ti senti...">
+          </div>
+          <button class="add-btn" onclick="addBodyEntry()">+ AGGIUNGI</button>
+        </div>
+      </div>
+
+      <div id="body-entries" class="body-entries"></div>
+    </div>
+
+    <!-- ── METODICHE ── -->
+    <div id="page-metodiche" class="page">
+      <div class="page-header">
+        <div class="page-title">Metodiche d'Allenamento</div>
+        <div class="page-sub">Definizioni delle tecniche usate nella tua scheda.</div>
+      </div>
+
+      <div class="grid2" style="gap: 20px; margin-bottom: 20px;">
+        <div class="card">
+          <div class="card-title">RM — Repetition Maximum</div>
+          <p style="font-size:14px; color:var(--text2); line-height:1.7;">Indica il peso che ti permette di raggiungere il <strong style="color:var(--text)">cedimento muscolare</strong> con il numero di ripetizioni indicato. Scegli il carico in modo da esaurire le forze esattamente all'ultima rep.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">STRIPPING</div>
+          <p style="font-size:14px; color:var(--text2); line-height:1.7;">Raggiunto il range di ripetizioni indicato, <strong style="color:var(--text)">abbassa il carico del 30%</strong> e continua fino ad esaurimento senza pausa.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">MYO REPS</div>
+          <p style="font-size:14px; color:var(--text2); line-height:1.7;">Scegli un carico tra 9 e 20 RM. Esegui una <strong style="color:var(--text)">serie madre</strong> fermandoti a 2 reps dal cedimento. Poi fai <strong style="color:var(--text)">3-5 mini-serie da 3/5 reps</strong> con 10-15 secondi di pausa. Termina alla prima ripetizione persa.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">FERMO ISOMETRICO</div>
+          <p style="font-size:14px; color:var(--text2); line-height:1.7;">Mantieni la <strong style="color:var(--text)">contrazione nella fase concentrica</strong> (muscolo contratto) per il tempo indicato accanto all'esercizio.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">SUPERSET</div>
+          <p style="font-size:14px; color:var(--text2); line-height:1.7;">Due esercizi eseguiti <strong style="color:var(--text)">consecutivamente senza pausa</strong> tra di loro. La pausa viene presa solo al termine di entrambi.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">RECUPERO</div>
+          <p style="font-size:14px; color:var(--text2); line-height:1.7;">
+            <span style="color:var(--accent)">❖ Esercizi multiarticolari:</span> <strong style="color:var(--text)">3 minuti</strong><br><br>
+            <span style="color:var(--accent3)">□ Esercizi monoarticolari:</span> <strong style="color:var(--text)">1 minuto e 30 secondi</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">SCALA RPE (Percezione dello Sforzo)</div>
+        <div style="overflow-x:auto; margin-top:8px;">
+          <table class="rpe-table">
+            <thead>
+              <tr><th>RPE</th><th>Sforzo</th><th>Velocità ultima rep</th></tr>
+            </thead>
+            <tbody>
+              <tr class="rpe-10"><td>10</td><td>Massimo</td><td>Lentissimo, quasi si ferma al punto difficile</td></tr>
+              <tr class="rpe-10"><td>9.5</td><td>Elevatissimo</td><td>Lentissimo, molto dura superare il punto difficile</td></tr>
+              <tr class="rpe-9"><td>9</td><td>Molto elevato</td><td>Molto lento, supero a fatica il punto difficile</td></tr>
+              <tr class="rpe-8"><td>8.5</td><td>Elevato</td><td>Lento, supero relativamente bene il punto difficile</td></tr>
+              <tr class="rpe-8"><td>8</td><td>Elevato</td><td>Lento, ma supero bene il punto difficile</td></tr>
+              <tr class="rpe-7"><td>7.5</td><td>Medio-alto</td><td>Discreta velocità, supero bene il punto difficile</td></tr>
+              <tr class="rpe-7"><td>7</td><td>Medio</td><td>Buona velocità, supero bene il punto difficile</td></tr>
+              <tr class="rpe-6"><td>6</td><td>Basso</td><td>Alta velocità, nessuna difficoltà al punto difficile</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const MEAL_PLAN = {
+  Lunedì: {
+    colazione: { nome: "Digiuno intermittente", items: ["Non mangiare dalla cena precedente"], alt: ["Se hai fame al mattino puoi aggiungere un caffè o tè non zuccherato", "In alternativa: 150ml bevanda vegetale + 20g farro soffiato"] },
+    spuntino: { nome: "Spuntino mattina", items: ["1 frutto (banana, mela, pera, arancia…)"], alt: ["In alternativa: 1 yogurt greco 0% naturale", "Oppure: 15g frutta secca"] },
+    pranzo: { nome: "Pranzo", items: ["Verdura a piacere", "100g riso basmati", "150g gamberetti / 130g alici / 150g polpa di cozze (500g con guscio)", "4 cucchiaini di olio EVO"], alt: ["Pesce: sostituibile con 150g merluzzo o 130g tonno", "Cereale: puoi usare 90g quinoa al posto del riso"] },
+    spuntino2: { nome: "Spuntino pomeriggio", items: ["40g parmigiano reggiano", "1 banana"], alt: ["In alternativa: 30g noci/mandorle + 1 frutto", "Oppure: 1 yogurt greco con frutta"] },
+    cena: { nome: "Cena", items: ["Verdura a piacere", "150g mozzarella / feta OPPURE insalata con 100g mozzarella/feta + 100g ceci in scatola", "40g pane integrale", "20g hummus", "4 cucchiaini olio EVO"], alt: ["Proteina: al posto della mozzarella puoi usare 150g tofu", "Legumi: ceci sostituibili con fagioli bianchi o lenticchie"] },
+    dopocena: { nome: "Dopo cena", items: ["20g cioccolato fondente / 20g biscotti / 2 gallette al cioccolato / 1 banana"], alt: [] }
+  },
+  Martedì: {
+    colazione: { nome: "Colazione", items: ["150ml bevanda vegetale (soia, riso, avena, mandorla)", "20g farro soffiato"], alt: ["Cereale: puoi usare 25g fiocchi di avena", "Latte: qualsiasi bevanda vegetale va bene"] },
+    spuntino: { nome: "Spuntino mattina", items: ["1 frutto"], alt: ["Puoi sostituire con 15g mandorle o noci"] },
+    pranzo: { nome: "Pranzo", items: ["Verdura a piacere", "120g pasta integrale", "40g dadolata di speck", "5 cucchiaini olio EVO"], alt: ["Proteina: speck sostituibile con 50g prosciutto cotto/crudo", "Pasta: puoi usare pasta di legumi per più proteine"] },
+    spuntino2: { nome: "Spuntino pomeriggio", items: ["60g pane integrale", "50g prosciutto cotto/crudo oppure 70g bresaola/fesa di tacchino"], alt: ["In alternativa: 2 gallette riso + 50g tonno", "Opzione veloce: 1 yogurt greco + 1 frutto"] },
+    cena: { nome: "Cena", items: ["Verdura a piacere", "200g petto di pollo/tacchino", "Salsa yogurt (80g yogurt greco 0% + 1 cucchiaino olio + limone + sale)", "4 cucchiaini olio EVO", "80g pane integrale"], alt: ["Carne: puoi sostituire con 180g filetto di manzo/vitello", "Pane: sostituibile con 100g patate al forno"] },
+    dopocena: { nome: "Dopo cena", items: ["20g cioccolato fondente / 20g biscotti / 2 gallette al cioccolato / 1 banana"], alt: [] }
+  },
+  Mercoledì: {
+    colazione: { nome: "Colazione", items: ["150ml bevanda vegetale", "50g pane integrale", "1,5 cucchiai ricotta o philadelphia light (30g)", "3 cucchiaini marmellata 100% frutta o 1 cucchiaino miele"], alt: ["Philadelphia: sostituibile con hummus o avocado", "Marmellata: solo 100% frutta, senza zuccheri aggiunti"] },
+    spuntino: { nome: "Spuntino mattina", items: ["1 frutto"], alt: ["Sostituibile con 15g frutta secca"] },
+    pranzo: { nome: "Pranzo", items: ["Verdura a piacere", "100g pasta integrale in salsa di pomodoro", "70g tonno sott'olio", "4 cucchiaini olio EVO"], alt: ["Tonno: sostituibile con 130g sgombro o 100g salmone", "Pasta: puoi usare 90g riso integrale"] },
+    spuntino2: { nome: "Spuntino pomeriggio", items: ["50g pane integrale", "1 cucchiaio philadelphia light (20g)", "2 cucchiaini marmellata"], alt: ["In alternativa: 1 yogurt greco + 1 frutto", "Oppure: 2 gallette riso + 20g hummus"] },
+    cena: { nome: "Cena (Insalatona)", items: ["INSALATONA con 2 uova", "20g olive nere", "¼ avocado", "50g pane integrale", "4 cucchiaini olio EVO"], alt: ["Puoi aggiungere 50g tonno se ti serve più proteina", "Base: insalata mista, rucola, spinacino"] },
+    dopocena: { nome: "Dopo cena", items: ["20g cioccolato fondente / 20g biscotti / 2 gallette al cioccolato / 1 banana"], alt: [] }
+  },
+  Giovedì: {
+    colazione: { nome: "Colazione", items: ["150ml bevanda vegetale", "40g biscotti secchi (Galbusera, Gran Cereale, Oro Saiwa)"], alt: ["Biscotti: scegli versioni integrali o ai cereali", "Alternativa: 30g fiocchi d'avena + bevanda vegetale"] },
+    spuntino: { nome: "Spuntino mattina", items: ["1 frutto"], alt: ["Con frutta secca: 10g noci + frutto"] },
+    pranzo: { nome: "Pranzo", items: ["Verdura a piacere", "250g merluzzo", "¼ avocado (puoi fare la guacamole)", "3 cucchiaini olio EVO", "50g pane integrale"], alt: ["Pesce: merluzzo sostituibile con orata, branzino o nasello", "Guacamole: avocado + limone + sale + pomodoro opzionale"] },
+    spuntino2: { nome: "Spuntino pomeriggio", items: ["15g frutta secca", "2 gallette di riso al cioccolato o 1 pacchetto di cracker"], alt: ["Frutta secca: mandorle, noci, anacardi", "Alternativa dolce: 1 quadretto cioccolato fondente + frutta"] },
+    cena: { nome: "Cena (Riso Cantonese)", items: ["Verdura a piacere", "60g riso cantonese", "40g piselli secchi / 120g in scatola / 150g surgelati", "20g prosciutto cotto", "1 uovo", "4 cucchiaini olio EVO"], alt: ["Puoi aggiungere 20g mais e germogli di soia", "Il riso cantonese è già un piatto completo: regola l'olio"] },
+    dopocena: { nome: "Dopo cena", items: ["20g cioccolato fondente / 20g biscotti / 2 gallette al cioccolato / 1 banana"], alt: [] }
+  },
+  Venerdì: {
+    colazione: { nome: "Colazione", items: ["150ml bevanda vegetale", "50g pane integrale", "1,5 cucchiai ricotta o philadelphia light (30g)", "3 cucchiaini marmellata 100% frutta o 1 cucchiaino miele"], alt: ["Stessa variante di mercoledì"] },
+    spuntino: { nome: "Spuntino mattina", items: ["1 frutto"], alt: ["Puoi abbinare con 10g mandorle"] },
+    pranzo: { nome: "Pranzo", items: ["Verdura a piacere", "100g cous cous integrale", "150g fiocchi di latte", "4 cucchiaini olio EVO"], alt: ["Fiocchi di latte: sostituibili con ricotta magra o cottage cheese", "Cous cous: sostituibile con 90g farro o bulgur"] },
+    spuntino2: { nome: "Spuntino pomeriggio", items: ["60g pane integrale", "50g prosciutto cotto/crudo oppure 70g bresaola/fesa di tacchino"], alt: [] },
+    cena: { nome: "Cena", items: ["Verdura a piacere", "150g tempeh OPPURE 180g pesce o carne", "50g pane integrale", "Salsa yogurt (80g yogurt greco 0% + 1 cucchiaino olio + limone + sale)", "4 cucchiaini olio EVO"], alt: ["Tempeh: marinalo con salsa di soia", "Pesce: salmone, orata, branzino, merluzzo"] },
+    dopocena: { nome: "Dopo cena", items: ["20g cioccolato fondente / 20g biscotti / 2 gallette al cioccolato / 1 banana"], alt: [] }
+  },
+  Sabato: {
+    colazione: { nome: "Colazione", items: ["1 succo di frutta", "50g pane integrale con 1 uovo / 50g salmone affumicato"], alt: ["Uova: strapazzate, all'occhio o in camicia", "Salmone: puoi aggiungere capperi e un filo di limone"] },
+    spuntino: { nome: "Spuntino mattina", items: ["1 frutto"], alt: [] },
+    pranzo: { nome: "Pranzo", items: ["Verdura a piacere", "200g tofu o 180g filetto di vitello", "4 cucchiaini olio EVO", "40g pane integrale"], alt: ["Tofu: marinalo con salsa di soia, aglio, zenzero", "Vitello: puoi usare anche filetto di maiale o tacchino"] },
+    spuntino2: { nome: "Spuntino pomeriggio (libero)", items: ["Una fetta di ciambellone OPPURE 1 cioccolata calda OPPURE 1 pizzetta"], alt: ["Giorno di flessibilità: scegli il tuo spuntino preferito"] },
+    cena: { nome: "Cena", items: ["Verdura a piacere", "220g totani / 150g salmone (o altro pesce)", "200g patate", "4 cucchiaini olio EVO"], alt: ["Patate: al forno, lessate o al vapore", "Pesce: qualsiasi pesce fresco o surgelato va bene"] },
+    dopocena: { nome: "Dopo cena", items: ["20g cioccolato fondente / 20g biscotti / 2 gallette al cioccolato / 1 banana"], alt: [] }
+  },
+  Domenica: {
+    colazione: { nome: "Colazione", items: ["150ml bevanda vegetale", "50g pane integrale", "1,5 cucchiai ricotta o philadelphia light (30g)", "3 cucchiaini marmellata 100% frutta o 1 cucchiaino miele"], alt: ["Come mercoledì e venerdì"] },
+    spuntino: { nome: "Spuntino mattina", items: ["Nessuno spuntino previsto"], alt: ["Se hai fame: 1 frutto piccolo"] },
+    pranzo: { nome: "Pranzo (libero/famiglia)", items: ["Verdura a piacere", "220g gnocchi / 100g polenta in salsa di pomodoro + 150g macinato / 130g tortellini", "3 cucchiaini olio EVO"], alt: ["Giorno più libero: puoi concederti un pasto in famiglia", "Controlla le porzioni ma non stressarti"] },
+    spuntino2: { nome: "Spuntino pomeriggio", items: ["50g pane integrale con pomodori", "20g hummus"], alt: ["In alternativa: 2 gallette + avocado"] },
+    cena: { nome: "Cena", items: ["Verdura a piacere", "200g hamburger vegetali", "40g pane integrale", "4 cucchiaini olio EVO"], alt: ["Hamburger vegetali: a base di soia, piselli o legumi", "In alternativa: 180g petto di pollo o 2 uova"] },
+    dopocena: { nome: "Dopo cena", items: ["20g cioccolato fondente / 20g biscotti / 2 gallette al cioccolato / 1 banana"], alt: [] }
+  }
+};
+
+const SHOPPING_DEFAULT = {
+  "🥦 Verdure & Frutta": [
+    { name: "Verdura mista (spinaci, zucchine, pomodori, lattuga...)", qty: "q.b." },
+    { name: "Avocado", qty: "2-3 pz" },
+    { name: "Frutta mista (mele, banane, pere, arance...)", qty: "7-10 pz" },
+    { name: "Patate", qty: "200g" },
+    { name: "Pomodori", qty: "300g" },
+    { name: "Piselli surgelati", qty: "300g" }
+  ],
+  "🍗 Proteine Animali": [
+    { name: "Gamberetti / alici / cozze", qty: "500g" },
+    { name: "Merluzzo", qty: "250g" },
+    { name: "Petto di pollo / tacchino", qty: "400g" },
+    { name: "Filetto di vitello", qty: "200g (opt.)" },
+    { name: "Totani / Salmone fresco", qty: "300g" },
+    { name: "Salmone affumicato", qty: "50g" },
+    { name: "Tonno sott'olio", qty: "2 scatolette" },
+    { name: "Uova", qty: "1 confezione (6-10)" },
+    { name: "Prosciutto cotto/crudo", qty: "150g" },
+    { name: "Bresaola / fesa di tacchino", qty: "150g" },
+    { name: "Speck", qty: "60g" }
+  ],
+  "🥗 Proteine Vegetali": [
+    { name: "Tofu", qty: "300g" },
+    { name: "Tempeh", qty: "200g" },
+    { name: "Hamburger vegetali", qty: "2 pz" },
+    { name: "Ceci in scatola", qty: "1 barattolo" },
+    { name: "Piselli secchi", qty: "80g" }
+  ],
+  "🧀 Latticini & Formaggi": [
+    { name: "Bevanda vegetale (soia/riso/avena/mandorla)", qty: "1-2 litri" },
+    { name: "Mozzarella / Feta", qty: "300g" },
+    { name: "Yogurt greco 0%", qty: "3-4 vasetti" },
+    { name: "Ricotta o Philadelphia light", qty: "200g" },
+    { name: "Fiocchi di latte", qty: "200g" },
+    { name: "Parmigiano reggiano", qty: "100g" }
+  ],
+  "🌾 Cereali & Pane": [
+    { name: "Riso basmati", qty: "300g" },
+    { name: "Pasta integrale", qty: "250g" },
+    { name: "Pane integrale", qty: "600g" },
+    { name: "Cous cous integrale", qty: "150g" },
+    { name: "Farro soffiato", qty: "100g" },
+    { name: "Riso per cantonese", qty: "100g" },
+    { name: "Biscotti secchi (Galbusera/Gran Cereale)", qty: "1 conf." },
+    { name: "Gallette di riso", qty: "1 conf." },
+    { name: "Cracker integrali", qty: "1 conf." }
+  ],
+  "🥫 Dispensa & Condimenti": [
+    { name: "Olio extravergine di oliva", qty: "q.b." },
+    { name: "Salsa di pomodoro", qty: "2 barattoli" },
+    { name: "Hummus", qty: "100g" },
+    { name: "Olive nere", qty: "50g" },
+    { name: "Limoni", qty: "3 pz" },
+    { name: "Marmellata 100% frutta", qty: "1 vasetto" },
+    { name: "Miele", qty: "1 vasetto" }
+  ],
+  "🍫 Sfizi & Snack": [
+    { name: "Cioccolato fondente (>70%)", qty: "200g" },
+    { name: "Frutta secca mista", qty: "100g" },
+    { name: "Succo di frutta (senza zuccheri aggiunti)", qty: "1 confezione" }
+  ]
+};
+
+// Exercise info tips database
+const EXERCISE_TIPS = {
+  "Spinte manubri P.P": {
+    muscles: "Pettorali (sterno-costale), Tricipiti, Deltoide anteriore",
+    tips: ["Tieni i gomiti a circa 45-75° rispetto al busto, non a 90°","Abbassa i manubri fino a che senti un buon allungamento del petto","Spingi verso l'alto convergendo leggermente le mani","Non estendere completamente le braccia: mantieni tensione nel petto","Esegui lentamente la fase eccentrica (discesa) per massimizzare il TUT"],
+    recover: "3 minuti (multi-articolare)"
+  },
+  "Spinte manubri P.I 30°": {
+    muscles: "Pettorali (fascio clavicolare), Tricipiti, Deltoide anteriore",
+    tips: ["L'inclinazione a 30° attiva maggiormente la parte alta del petto","Non esagerare con l'inclinazione (>45°) o si attiva troppo il deltoide","Cerca un'apertura controllata nella discesa per sentire il pettorale alto","Usa un peso leggermente inferiore rispetto alla piana"],
+    recover: "3 minuti (multi-articolare)"
+  },
+  "Croci manubri P.I 30°": {
+    muscles: "Pettorali (isolamento), Deltoide anteriore (secondario)",
+    tips: ["Mantieni una leggera flessione nei gomiti durante tutto il movimento","Enfatizza l'allungamento nella fase bassa: è lì che avviene il massimo stimolo","Non portare i manubri a contatto in cima: mantieni tensione sul petto","Controlla la velocità: è un esercizio di isolamento, non di forza"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "Pectoral machine": {
+    muscles: "Pettorali (gran pettorale), specialmente adduzione orizzontale",
+    tips: ["Regola i braccioli all'altezza del petto medio","Porta i pad a contatto davanti al petto, poi torna lentamente","Superset con piegamenti a terra: appena finisci la macchina scendi a fare subito i piegamenti senza pausa","Nei piegamenti mantieni il corpo rigido, i gomiti leggermente verso l'interno"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "Curl piedi bilanciere EZ": {
+    muscles: "Bicipiti brachiali (capo lungo e corto), Brachiale anteriore",
+    tips: ["Tieni i gomiti fermi ai fianchi durante tutta la traiettoria","Il bilanciere EZ riduce lo stress sui polsi rispetto al dritto","Porta il bilanciere a 2/3 del movimento: più su perdi tensione sul bicipite","Fase eccentrica lenta (3-4 secondi) per massimizzare il danno muscolare"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "Spyder curl panca 30°": {
+    muscles: "Bicipiti (capo corto soprattutto), Brachiale",
+    tips: ["Appoggiati sul bordo della panca inclinata, busto in avanti","Questa posizione elimina i muscoli sinergici: puro isolamento del bicipite","Ottimo per il picco del bicipite","Usa un peso moderato: è un esercizio molto intenso per il muscolo"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "Panca scott bil Ez": {
+    muscles: "Bicipiti, Brachiale anteriore (molto isolato)",
+    tips: ["Appoggia tutta la parte posteriore del braccio sul supporto inclinato","Non sollevare i gomiti dal supporto in fase concentrica","Il bilanciere EZ è preferibile al dritto per comfort articolare","Fermati prima dell'estensione completa per mantenere tensione"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "Curl panca 70°": {
+    muscles: "Bicipiti (capo lungo, ottimo allungamento)",
+    tips: ["La panca inclinata a 70° mette il braccio dietro al busto, allungando il capo lungo","Questa posizione è ottima per l'allungamento massimo del bicipite","Usa pesi leggeri: la posizione è meccanicamente svantaggiosa","Controlla bene la fase eccentrica (discesa)"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "French press cavo basso": {
+    muscles: "Tricipiti (tutti e 3 i capi, specialmente il lungo)",
+    tips: ["Porta le mani dietro la testa con il cavo basso per massimizzare l'allungamento del capo lungo","Tieni i gomiti fermi: devono puntare verso il soffitto","Non lasciar cadere il cavo: controlla la fase eccentrica","Il cavo mantiene tensione costante a differenza del bilanciere"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "Push down inverso": {
+    muscles: "Tricipiti (capo laterale soprattutto), con presa prona invertita",
+    tips: ["Usa la presa supina (palmi verso l'alto) per enfatizzare il capo laterale","Tieni i gomiti fermi ai fianchi","Stripping: raggiunte le reps, abbassa il peso del 30% e continua fino all'esaurimento senza pausa","Focalizzati sulla contrazione finale in basso"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "Pushdown corda": {
+    muscles: "Tricipiti (tutti e 3 i capi), capo laterale e mediale privilegiati",
+    tips: ["Alla fine del movimento apri le mani verso l'esterno per massimizzare la contrazione","Tieni i gomiti fermi: solo l'avambraccio si muove","Usa una leggera inclinazione in avanti del busto","Controlla la risalita: non lasciare andare troppo in alto per mantenere tensione"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "DIP su panca": {
+    muscles: "Tricipiti, Pettorali (inferiori), Deltoide anteriore",
+    tips: ["Mani sul bordo della panca, gambe distese o piegate","Più scendi, più allunghi il tricipite e il pettorale","Per isolare il tricipite: busto verticale, gomiti vicini al corpo","3×Max: vai a cedimento muscolare completo ad ogni serie"],
+    recover: "3 minuti (multi-articolare)"
+  },
+  "Squat multipower": {
+    muscles: "Quadricipiti, Glutei, Femorali, Lombari, Core",
+    tips: ["Il multipower guida il bilanciere su un binario fisso: utile per imparare il movimento","Piedi leggermente davanti al bilanciere rispetto allo squat libero","Scendi fino a parallelismo (cosce parallele al suolo) o oltre","La schiena resta neutra (non cifosi): spinge contro il bilanciere","Schema 5×6/8/10/12/8: è una piramide inversa, inizia pesante e gestisci"],
+    recover: "3 minuti (multi-articolare)"
+  },
+  "Pressa 45°": {
+    muscles: "Quadricipiti (dominante), Glutei, Femorali",
+    tips: ["Piedi più in alto sulla pedana = più glutei e femorali","Piedi più in basso = più quadricipiti","Non scendere troppo in basso se hai problemi alle ginocchia","Non bloccare le ginocchia in estensione completa"],
+    recover: "3 minuti (multi-articolare)"
+  },
+  "Leg extension": {
+    muscles: "Quadricipiti (isolamento puro)",
+    tips: ["Regola il supporto così che il ginocchio sia allineato con il pivot della macchina","Contrai forte i quadricipiti in cima al movimento","Stripping: raggiunte le reps, abbassa il carico del 30% e continua","Non usare slancio: il movimento deve essere lento e controllato"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "Leg curl": {
+    muscles: "Femorali bicipiti, Gastrocnemio (secondario)",
+    tips: ["Fermo isometrico 2 secondi: arrivato in fondo (piedi vicino ai glutei) tieni la contrazione per 2 secondi","Non far rimbalzare i pesi: ritorno lento e controllato","Le anche devono restare piatte sul cuscinetto durante tutto il movimento","Punta i piedi neutri o leggermente verso l'interno per attivare i femorali mediali"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "Calf alla pressa": {
+    muscles: "Gastrocnemio, Soleo",
+    tips: ["Posiziona solo l'avampiede sulla pedana, il tallone libero","Fermo isometrico 3 secondi in cima: massima contrazione del polpaccio per 3 secondi","Scendi il più in basso possibile per un buon allungamento","Il polpaccio risponde bene ad alte reps e contrazione isometrica: questo schema è ottimale"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "Military press": {
+    muscles: "Deltoide anteriore e mediale, Trapezio, Tricipiti",
+    tips: ["Eseguibile con bilanciere o manubri (entrambi validi)","Spingi verso l'alto senza arcuare la schiena","Porta le braccia fino all'estensione completa per massimizzare il ROM","Non portare il bilanciere dietro la testa: aumenta il rischio di lesioni alla spalla"],
+    recover: "3 minuti (multi-articolare)"
+  },
+  "Alzate frontali": {
+    muscles: "Deltoide anteriore (isolamento)",
+    tips: ["Porta le braccia fino all'orizzontale (90°), non oltre","Puoi usare manubri, bilanciere o cavo per variare lo stimolo","Tieni il core contratto: non usare la schiena per dare slancio","Fase eccentrica (discesa) lenta per massimizzare il TUT"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "Alzate laterali": {
+    muscles: "Deltoide mediale (isolamento)",
+    tips: ["Porta i gomiti leggermente più in alto dei polsi durante il movimento","Pensa di 'versare acqua da un bicchiere' con la rotazione del polso","Stripping: raggiunte le reps, abbassa il carico del 30% e prosegui","Usa pesi moderati: il deltoide mediale è piccolo, spesso si sovraccarica in modo errato"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "Alzate posteriori": {
+    muscles: "Deltoide posteriore, Trapezio medio, Romboidi",
+    tips: ["Busto parallelo al suolo o quasi, testa neutrale","Porta i gomiti lateralmente e indietro (non verso l'alto)","Pensa a 'aprire le ali': il movimento è di abduzione orizzontale","Ottimo per bilanciare l'allenamento della spalla anteriore"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "Lat machine Trazy bar": {
+    muscles: "Gran dorsale, Bicipiti (secondari), Romboidi, Trapezio inferiore",
+    tips: ["La Trazy bar (a triangolo) permette una presa neutrale (palmi uno di fronte all'altro)","Tira verso il basso portando i gomiti lateralmente al busto","Enfatizza la contrazione dei dorsali in basso: immaginati di schiacciare un'arancia sotto le ascelle","Ritorno lento e controllato per un buon allungamento","Non iperestendere la schiena: mantieni il core attivo"],
+    recover: "3 minuti (multi-articolare)"
+  },
+  "Rematore bilancere": {
+    muscles: "Gran dorsale, Trapezio medio, Romboidi, Bicipiti",
+    tips: ["Busto inclinato a circa 45°, schiena neutra (non curva)","Porta il bilanciere verso il basso addome, non verso il petto","Gomiti vicini al corpo per più dorsale, gomiti larghi per più trapezio","Contrai i dorsali nel punto più alto del movimento"],
+    recover: "3 minuti (multi-articolare)"
+  },
+  "Vertical traction": {
+    muscles: "Gran dorsale, Bicipiti, Trapezio",
+    tips: ["Simile alla lat machine ma con cavo verticale: verifica la posizione della macchina","Tira verso il basso convergendo i gomiti","Stripping: al termine delle reps abbassa il peso del 30% e continua","Varia la presa (prona, supina, neutra) per colpire angoli diversi"],
+    recover: "1'30 (mono-articolare)"
+  },
+  "T-Bar": {
+    muscles: "Gran dorsale (spessore), Trapezio, Rombоidi",
+    tips: ["Fermo isometrico 2 secondi: in cima al movimento tieni la contrazione per 2 secondi","Il T-Bar è eccellente per lo 'spessore' del dorso rispetto alla larghezza","Mantieni la schiena neutra durante tutto il movimento","Usa una presa relativamente larga per maggiore attivazione del dorsale"],
+    recover: "3 minuti (multi-articolare)"
+  }
+};
+
+// ── STATE ────────────────────────────────────────────────────────────
+let currentDay = "Lunedì";
+let currentWorkout = "A";
+let activeShoppingTab = "consigliata";
+let workoutChecked = JSON.parse(localStorage.getItem("wk_checked") || "{}");
+let shoppingChecked = JSON.parse(localStorage.getItem("shopping_checked") || "{}");
+let customShoppingData = JSON.parse(localStorage.getItem("custom_shopping") || "{}");
+let progressData = JSON.parse(localStorage.getItem("progress_data") || "[]");
+let bodyData = JSON.parse(localStorage.getItem("body_data") || "[]");
+
+// Custom workouts data: persisted modifications
+let customWorkouts = JSON.parse(localStorage.getItem("custom_workouts") || "null");
+// Deep-copy WORKOUTS into customWorkouts on first load
+function getWorkouts() {
+  if (!customWorkouts) {
+    customWorkouts = JSON.parse(JSON.stringify(WORKOUTS_DEFAULT));
+    saveWorkouts();
+  }
+  return customWorkouts;
+}
+function saveWorkouts() {
+  localStorage.setItem("custom_workouts", JSON.stringify(customWorkouts));
+}
+
+// ── LOGIN ────────────────────────────────────────────────────────────
+function doLogin() {
+  const pw = document.getElementById("pw-input").value;
+  if (pw === "marcorso") {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    initApp();
+  } else {
+    document.getElementById("login-error").textContent = "Password errata. Riprova.";
+    document.getElementById("pw-input").value = "";
+  }
+}
+
+function doLogout() {
+  document.getElementById("login-screen").style.display = "flex";
+  document.getElementById("app").style.display = "none";
+  document.getElementById("pw-input").value = "";
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  document.getElementById("page-" + id).classList.add("active");
+  document.getElementById("nav-" + id).classList.add("active");
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────
+function initApp() {
+  buildDayTabs();
+  renderMeals(currentDay);
+  buildShoppingList();
+  buildWorkoutDays();
+  renderWorkout(currentWorkout);
+  renderProgress();
+  renderBodyEntries();
+  renderBodyStats();
+
+  const today = new Date().toISOString().split("T")[0];
+  const di = document.getElementById("prog-date");
+  const bi = document.getElementById("body-date");
+  if (di) di.value = today;
+  if (bi) bi.value = today;
+}
+
+// ── MEALS ────────────────────────────────────────────────────────────
+function buildDayTabs() {
+  const container = document.getElementById("day-tabs");
+  const days = Object.keys(MEAL_PLAN);
+  container.innerHTML = days.map(d =>
+    `<div class="day-tab${d === currentDay ? " active" : ""}" onclick="selectDay('${d}')">${d}</div>`
+  ).join("");
+}
+
+function selectDay(day) {
+  currentDay = day;
+  buildDayTabs();
+  renderMeals(day);
+}
+
+function renderMeals(day) {
+  const plan = MEAL_PLAN[day];
+  const mealKeys = ["colazione", "spuntino", "pranzo", "spuntino2", "cena", "dopocena"];
+  const mealEmojis = { colazione: "☀️", spuntino: "🍎", pranzo: "🥗", spuntino2: "🕒", cena: "🌙", dopocena: "🍫" };
+
+  const html = `<div class="meal-grid">` + mealKeys.map(key => {
+    const meal = plan[key];
+    if (!meal) return "";
+    const altId = `alt_${day}_${key}`;
+    return `
+    <div class="meal-card">
+      <div class="meal-name">${mealEmojis[key] || ""} ${meal.nome}</div>
+      <ul class="meal-items">
+        ${meal.items.map(item => `<li>${item}</li>`).join("")}
+      </ul>
+      ${meal.alt && meal.alt.length > 0 ? `
+        <span class="alt-toggle" onclick="toggleAlt('${altId}')">💡 Alternative</span>
+        <div class="alt-content" id="${altId}">
+          ${meal.alt.map(a => `<div style="padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.05)">• ${a}</div>`).join("")}
+        </div>
+      ` : ""}
+    </div>`;
+  }).join("") + `</div>`;
+
+  document.getElementById("meal-content").innerHTML = html;
+}
+
+function toggleAlt(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle("open");
+}
+
+// ── SHOPPING ─────────────────────────────────────────────────────────
+let currentShoppingSource = SHOPPING_DEFAULT;
+
+function switchShoppingTab(tab) {
+  activeShoppingTab = tab;
+  document.getElementById("stab-consigliata").classList.toggle("active", tab === "consigliata");
+  document.getElementById("stab-custom").classList.toggle("active", tab === "custom");
+  document.getElementById("shopping-consigliata").style.display = tab === "consigliata" ? "block" : "none";
+  document.getElementById("shopping-custom").style.display = tab === "custom" ? "block" : "none";
+}
+
+function buildShoppingList() {
+  // Build default/consigliata list
+  let html = "";
+  for (const [cat, items] of Object.entries(SHOPPING_DEFAULT)) {
+    const safecat = encodeURIComponent(cat);
+    html += `<div class="shopping-section">
+      <div class="shopping-category-header">
+        <div class="shopping-category">${cat}</div>
+      </div>
+      <div class="shopping-items">
+        ${items.map((item, i) => {
+          const key = `def_${cat}_${i}`;
+          const checked = shoppingChecked[key] ? " checked" : "";
+          return `<div class="shopping-item${checked}" onclick="toggleShopping('def','${safecat}',${i})">
+            <div class="check-box"></div>
+            <span class="shopping-item-name">${item.name}</span>
+            <span class="shopping-item-qty">${item.qty}</span>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+  }
+  document.getElementById("shopping-consigliata").innerHTML = html;
+
+  // Build custom list
+  buildCustomShopping();
+}
+
+function buildCustomShopping() {
+  let html = `<div class="card" style="margin-bottom:24px; background:rgba(71,184,255,0.04); border-color:rgba(71,184,255,0.2)">
+    <div class="card-title" style="color:var(--accent3)">Nuova Categoria</div>
+    <div class="add-custom-cat-row">
+      <input type="text" id="new-cat-input" placeholder="es. 🧃 Bevande, 🍕 Sfizi...">
+      <button class="mini-add-btn" style="background:var(--accent3)" onclick="addCustomCategory()">+ Categoria</button>
+    </div>
+  </div>`;
+
+  if (Object.keys(customShoppingData).length === 0) {
+    html += `<div style="text-align:center; color:var(--text3); padding:32px; font-size:14px;">
+      La tua lista personalizzata è vuota.<br>Crea una categoria e aggiungi i prodotti che vuoi!
+    </div>`;
+  } else {
+    for (const [cat, items] of Object.entries(customShoppingData)) {
+      const safecat = encodeURIComponent(cat);
+      html += `<div class="shopping-section">
+        <div class="shopping-category-header">
+          <div class="shopping-category">${cat}</div>
+          <button class="delete-row" onclick="deleteCustomCategory('${safecat}')" title="Elimina categoria">🗑</button>
+        </div>
+        <div class="shopping-items">
+          ${items.map((item, i) => {
+            const key = `cust_${cat}_${i}`;
+            const checked = shoppingChecked[key] ? " checked" : "";
+            return `<div class="shopping-item${checked}" onclick="toggleShopping('cust','${safecat}',${i})">
+              <div class="check-box"></div>
+              <span class="shopping-item-name">${item.name}</span>
+              <span class="shopping-item-qty">${item.qty}</span>
+              <button class="shopping-del-item" onclick="event.stopPropagation(); deleteCustomItem('${safecat}',${i})">✕</button>
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="add-shopping-item-row">
+          <input type="text" id="new-item-name-${safecat}" placeholder="Nome prodotto...">
+          <input type="text" id="new-item-qty-${safecat}" placeholder="Quantità" style="max-width:110px">
+          <button class="mini-add-btn" onclick="addCustomItem('${safecat}')">+ Aggiungi</button>
+        </div>
+      </div>`;
+    }
+  }
+
+  document.getElementById("shopping-custom").innerHTML = html;
+}
+
+function addCustomCategory() {
+  const inp = document.getElementById("new-cat-input");
+  const name = inp.value.trim();
+  if (!name) return;
+  if (customShoppingData[name]) { alert("Categoria già esistente!"); return; }
+  customShoppingData[name] = [];
+  localStorage.setItem("custom_shopping", JSON.stringify(customShoppingData));
+  inp.value = "";
+  buildCustomShopping();
+}
+
+function deleteCustomCategory(safecat) {
+  const cat = decodeURIComponent(safecat);
+  if (!confirm(`Eliminare la categoria "${cat}" e tutti i suoi prodotti?`)) return;
+  delete customShoppingData[cat];
+  localStorage.setItem("custom_shopping", JSON.stringify(customShoppingData));
+  buildCustomShopping();
+}
+
+function addCustomItem(safecat) {
+  const cat = decodeURIComponent(safecat);
+  const nameEl = document.getElementById(`new-item-name-${safecat}`);
+  const qtyEl = document.getElementById(`new-item-qty-${safecat}`);
+  const name = nameEl.value.trim();
+  const qty = qtyEl.value.trim() || "q.b.";
+  if (!name) return;
+  customShoppingData[cat].push({ name, qty });
+  localStorage.setItem("custom_shopping", JSON.stringify(customShoppingData));
+  nameEl.value = ""; qtyEl.value = "";
+  buildCustomShopping();
+}
+
+function deleteCustomItem(safecat, i) {
+  const cat = decodeURIComponent(safecat);
+  customShoppingData[cat].splice(i, 1);
+  localStorage.setItem("custom_shopping", JSON.stringify(customShoppingData));
+  buildCustomShopping();
+}
+
+function toggleShopping(source, safecat, i) {
+  const cat = decodeURIComponent(safecat);
+  const key = `${source}_${cat}_${i}`;
+  shoppingChecked[key] = !shoppingChecked[key];
+  localStorage.setItem("shopping_checked", JSON.stringify(shoppingChecked));
+  buildShoppingList();
+  if (activeShoppingTab === "custom") switchShoppingTab("custom");
+}
+
+function resetShopping() {
+  shoppingChecked = {};
+  localStorage.setItem("shopping_checked", JSON.stringify(shoppingChecked));
+  buildShoppingList();
+  if (activeShoppingTab === "custom") switchShoppingTab("custom");
+}
+
+// ── WORKOUT ──────────────────────────────────────────────────────────
+function buildWorkoutDays() {
+  const workouts = getWorkouts();
+  const container = document.getElementById("workout-days");
+  container.innerHTML = workouts.map(w =>
+    `<div class="workout-day-btn${w.id === currentWorkout ? " active" : ""}" onclick="selectWorkout('${w.id}')">
+      <div class="workout-day-title">${w.name}</div>
+      <div class="workout-day-muscles">${w.muscles}</div>
+    </div>`
+  ).join("");
+}
+
+function selectWorkout(id) {
+  currentWorkout = id;
+  buildWorkoutDays();
+  renderWorkout(id);
+}
+
+function renderWorkout(id) {
+  const workouts = getWorkouts();
+  const workout = workouts.find(w => w.id === id);
+  if (!workout) return;
+
+  let html = "";
+  workout.groups.forEach(group => {
+    html += `<div class="exercise-group">
+      <div class="group-title">${group.name}</div>`;
+    group.exercises.forEach((ex, ei) => {
+      const key = `${id}_${group.name}_${ei}`;
+      const done = workoutChecked[key] ? " done" : "";
+      const safeGroup = encodeURIComponent(group.name);
+      html += `<div class="exercise-item${done}" id="ex_${CSS.escape(key)}">
+        <div class="ex-check" onclick="toggleExercise('${key}')"></div>
+        <div class="ex-info">
+          <div class="ex-name">
+            <span class="ex-name-clickable" onclick="openExerciseTip('${encodeURIComponent(ex.name)}')">${ex.name}</span>
+          </div>
+          <div class="ex-detail">${ex.detail}</div>
+        </div>
+        <button class="ex-edit-btn" onclick="openEditExercise('${id}','${safeGroup}',${ei})" title="Modifica">✏️</button>
+        <div class="ex-tag ${ex.type}">${ex.type === "multi" ? "MULTI ❖" : "MONO □"}</div>
+      </div>`;
+    });
+    html += "</div>";
+  });
+
+  document.getElementById("workout-content").innerHTML = html;
+}
+
+function toggleExercise(key) {
+  workoutChecked[key] = !workoutChecked[key];
+  localStorage.setItem("wk_checked", JSON.stringify(workoutChecked));
+  const el = document.getElementById("ex_" + CSS.escape(key));
+  if (el) el.classList.toggle("done", workoutChecked[key]);
+}
+
+function completeAllExercises() {
+  const workouts = getWorkouts();
+  const workout = workouts.find(w => w.id === currentWorkout);
+  workout.groups.forEach(group => {
+    group.exercises.forEach((ex, ei) => {
+      const key = `${currentWorkout}_${group.name}_${ei}`;
+      workoutChecked[key] = true;
+    });
+  });
+  localStorage.setItem("wk_checked", JSON.stringify(workoutChecked));
+  renderWorkout(currentWorkout);
+}
+
+function resetWorkout() {
+  const workouts = getWorkouts();
+  const workout = workouts.find(w => w.id === currentWorkout);
+  workout.groups.forEach(group => {
+    group.exercises.forEach((ex, ei) => {
+      const key = `${currentWorkout}_${group.name}_${ei}`;
+      delete workoutChecked[key];
+    });
+  });
+  localStorage.setItem("wk_checked", JSON.stringify(workoutChecked));
+  renderWorkout(currentWorkout);
+}
+
+// ── EXERCISE TIP MODAL ───────────────────────────────────────────────
+function openExerciseTip(safeName) {
+  const name = decodeURIComponent(safeName);
+  const tip = EXERCISE_TIPS[name];
+  document.getElementById("modal-ex-title").textContent = name;
+
+  if (!tip) {
+    document.getElementById("modal-ex-subtitle").textContent = "Esercizio personalizzato";
+    document.getElementById("modal-ex-body").innerHTML = `
+      <div class="tip-section"><p style="color:var(--text2)">Nessuna scheda informativa disponibile per questo esercizio. Clicca ✏️ per modificarlo.</p></div>`;
+  } else {
+    document.getElementById("modal-ex-subtitle").textContent = tip.muscles;
+    let bodyHtml = `
+      <div class="tip-section">
+        <div class="tip-section-title">💪 Muscoli coinvolti</div>
+        <p>${tip.muscles}</p>
+      </div>
+      <div class="tip-section">
+        <div class="tip-section-title">✅ Consigli tecnici</div>
+        <ul>${tip.tips.map(t => `<li>${t}</li>`).join("")}</ul>
+      </div>
+      <div class="tip-section">
+        <div class="tip-section-title">⏱ Recupero</div>
+        <p>${tip.recover}</p>
+      </div>`;
+    document.getElementById("modal-ex-body").innerHTML = bodyHtml;
+  }
+
+  openModal("modal-exercise");
+}
+
+// ── EDIT EXERCISE MODAL ──────────────────────────────────────────────
+function openEditExercise(wid, safeGroup, ei) {
+  const workouts = getWorkouts();
+  const group = decodeURIComponent(safeGroup);
+  const workout = workouts.find(w => w.id === wid);
+  const grp = workout.groups.find(g => g.name === group);
+  const ex = grp.exercises[ei];
+
+  document.getElementById("edit-ex-workout").value = wid;
+  document.getElementById("edit-ex-group").value = group;
+  document.getElementById("edit-ex-index").value = ei;
+  document.getElementById("edit-ex-name").value = ex.name;
+  document.getElementById("edit-ex-detail").value = ex.detail;
+  document.getElementById("edit-ex-type").value = ex.type;
+
+  openModal("modal-edit-ex");
+}
+
+function saveEditExercise() {
+  const workouts = getWorkouts();
+  const wid = document.getElementById("edit-ex-workout").value;
+  const group = document.getElementById("edit-ex-group").value;
+  const ei = parseInt(document.getElementById("edit-ex-index").value);
+  const name = document.getElementById("edit-ex-name").value.trim();
+  const detail = document.getElementById("edit-ex-detail").value.trim();
+  const type = document.getElementById("edit-ex-type").value;
+
+  if (!name || !detail) { alert("Inserisci nome e serie/reps!"); return; }
+
+  const workout = workouts.find(w => w.id === wid);
+  const grp = workout.groups.find(g => g.name === group);
+  grp.exercises[ei] = { name, detail, type };
+
+  customWorkouts = workouts;
+  saveWorkouts();
+  closeModal("modal-edit-ex");
+  renderWorkout(currentWorkout);
+}
+
+function deleteExercise() {
+  if (!confirm("Eliminare questo esercizio?")) return;
+  const workouts = getWorkouts();
+  const wid = document.getElementById("edit-ex-workout").value;
+  const group = document.getElementById("edit-ex-group").value;
+  const ei = parseInt(document.getElementById("edit-ex-index").value);
+
+  const workout = workouts.find(w => w.id === wid);
+  const grp = workout.groups.find(g => g.name === group);
+  grp.exercises.splice(ei, 1);
+
+  customWorkouts = workouts;
+  saveWorkouts();
+  closeModal("modal-edit-ex");
+  renderWorkout(currentWorkout);
+}
+
+// ── ADD EXERCISE MODAL ───────────────────────────────────────────────
+function openAddExerciseModal() {
+  document.getElementById("add-ex-name").value = "";
+  document.getElementById("add-ex-detail").value = "";
+  openModal("modal-add-ex");
+}
+
+function addNewExercise() {
+  const workouts = getWorkouts();
+  const wid = document.getElementById("add-ex-workout").value;
+  const groupName = document.getElementById("add-ex-group").value;
+  const name = document.getElementById("add-ex-name").value.trim();
+  const detail = document.getElementById("add-ex-detail").value.trim();
+  const type = document.getElementById("add-ex-type").value;
+
+  if (!name || !detail) { alert("Inserisci nome e serie/reps!"); return; }
+
+  const workout = workouts.find(w => w.id === wid);
+  let grp = workout.groups.find(g => g.name === groupName);
+  if (!grp) {
+    workout.groups.push({ name: groupName, exercises: [] });
+    grp = workout.groups[workout.groups.length - 1];
+  }
+  grp.exercises.push({ name, detail, type });
+
+  customWorkouts = workouts;
+  saveWorkouts();
+  closeModal("modal-add-ex");
+
+  // Switch to the workout where we added the exercise
+  currentWorkout = wid;
+  buildWorkoutDays();
+  renderWorkout(wid);
+}
+
+// ── MODAL UTILS ──────────────────────────────────────────────────────
+function openModal(id) {
+  document.getElementById(id).classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+function closeModalOnBg(event, id) {
+  if (event.target === document.getElementById(id)) closeModal(id);
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    document.querySelectorAll(".modal-overlay.open").forEach(m => {
+      m.classList.remove("open");
+      document.body.style.overflow = "";
+    });
+  }
+});
+
+// ── PROGRESS ─────────────────────────────────────────────────────────
+function addProgress() {
+  const date = document.getElementById("prog-date").value;
+  const exercise = document.getElementById("prog-exercise").value;
+  const weight = parseFloat(document.getElementById("prog-weight").value);
+  const note = document.getElementById("prog-note").value;
+
+  if (!date || !exercise || isNaN(weight)) {
+    alert("Inserisci data, esercizio e carico!");
+    return;
+  }
+
+  progressData.push({ date, exercise, weight, note, id: Date.now() });
+  progressData.sort((a, b) => new Date(b.date) - new Date(a.date));
+  localStorage.setItem("progress_data", JSON.stringify(progressData));
+
+  document.getElementById("prog-weight").value = "";
+  document.getElementById("prog-note").value = "";
+  document.getElementById("prog-exercise").value = "";
+  renderProgress();
+}
+
+function renderProgress() {
+  const tbody = document.getElementById("progress-tbody");
+  if (!progressData.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text3); padding:24px;">Nessun dato ancora. Inizia ad aggiungere i tuoi allenamenti!</td></tr>`;
+    return;
+  }
+
+  const prs = {};
+  progressData.forEach(e => {
+    if (!prs[e.exercise] || e.weight > prs[e.exercise]) prs[e.exercise] = e.weight;
+  });
+
+  tbody.innerHTML = progressData.map(entry => `
+    <tr>
+      <td style="font-family:'DM Mono',monospace; font-size:12px; color:var(--text2)">${entry.date}</td>
+      <td style="font-weight:500">${entry.exercise}</td>
+      <td style="font-family:'Bebas Neue',sans-serif; font-size:18px; color:var(--accent)">
+        ${entry.weight} <span style="font-family:'DM Sans'; font-size:12px; color:var(--text2)">kg</span>
+        ${prs[entry.exercise] === entry.weight ? `<span class="pr-badge">PR</span>` : ""}
+      </td>
+      <td style="font-size:12px; color:var(--text2)">${entry.note || "—"}</td>
+      <td><button class="delete-row" onclick="deleteProgress(${entry.id})">✕</button></td>
+    </tr>
+  `).join("");
+}
+
+function deleteProgress(id) {
+  progressData = progressData.filter(e => e.id !== id);
+  localStorage.setItem("progress_data", JSON.stringify(progressData));
+  renderProgress();
+}
+
+// ── BODY ─────────────────────────────────────────────────────────────
+// Photo state
+let pendingPhotoBase64 = null;
+
+function previewBodyPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    pendingPhotoBase64 = e.target.result;
+    document.getElementById("body-photo-img").src = pendingPhotoBase64;
+    document.getElementById("body-photo-preview").style.display = "flex";
+    document.getElementById("body-photo-preview").style.alignItems = "center";
+    document.getElementById("body-photo-label").textContent = "✅ " + file.name;
+    document.getElementById("body-photo-label").style.borderColor = "var(--green)";
+    document.getElementById("body-photo-label").style.color = "var(--green)";
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearBodyPhoto() {
+  pendingPhotoBase64 = null;
+  document.getElementById("body-photo-file").value = "";
+  document.getElementById("body-photo-preview").style.display = "none";
+  document.getElementById("body-photo-label").textContent = "📷 Carica foto...";
+  document.getElementById("body-photo-label").style.borderColor = "";
+  document.getElementById("body-photo-label").style.color = "";
+}
+
+function addBodyEntry() {
+  const date = document.getElementById("body-date").value;
+  const weight = parseFloat(document.getElementById("body-weight").value);
+  const note = document.getElementById("body-note").value;
+
+  if (!date || isNaN(weight)) {
+    alert("Inserisci data e peso!");
+    return;
+  }
+
+  bodyData.push({ date, weight, photo: pendingPhotoBase64 || null, note, id: Date.now() });
+  bodyData.sort((a, b) => new Date(b.date) - new Date(a.date));
+  localStorage.setItem("body_data", JSON.stringify(bodyData));
+
+  document.getElementById("body-weight").value = "";
+  document.getElementById("body-note").value = "";
+  clearBodyPhoto();
+  renderBodyEntries();
+  renderBodyStats();
+}
+
+function openPhotoModal(id) {
+  const entry = bodyData.find(e => e.id === id);
+  if (!entry || !entry.photo) return;
+  document.getElementById("modal-photo-date").textContent = entry.date + (entry.weight ? " — " + entry.weight + " kg" : "");
+  document.getElementById("modal-photo-content").innerHTML = `
+    <img src="${entry.photo}" style="max-width:100%; max-height:65vh; border-radius:10px; object-fit:contain;">
+    ${entry.note ? `<div style="margin-top:12px; color:var(--text2); font-size:13px; font-style:italic;">${entry.note}</div>` : ""}
+  `;
+  openModal("modal-photo");
+}
+
+function renderBodyEntries() {
+  const container = document.getElementById("body-entries");
+  if (!bodyData.length) {
+    container.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--text3); padding:32px;">Nessuna misurazione ancora. Aggiungine una!</div>`;
+    return;
+  }
+
+  container.innerHTML = bodyData.map(entry => `
+    <div class="body-entry-card">
+      <button class="body-entry-del" onclick="deleteBodyEntry(${entry.id})">✕</button>
+      ${entry.photo ? `
+        <div style="margin:-18px -18px 14px; border-radius:10px 10px 0 0; overflow:hidden; cursor:pointer; position:relative;" onclick="openPhotoModal(${entry.id})">
+          <img src="${entry.photo}" style="width:100%; height:160px; object-fit:cover; display:block;">
+          <div style="position:absolute;inset:0;background:linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.5));"></div>
+          <div style="position:absolute;bottom:8px;right:10px;font-size:11px;color:rgba(255,255,255,0.7);">🔍 Ingrandisci</div>
+        </div>
+      ` : ""}
+      <div class="body-entry-date">${entry.date}</div>
+      <div class="body-entry-weight">${entry.weight} <span>kg</span></div>
+      ${entry.note ? `<div class="body-entry-note">${entry.note}</div>` : ""}
+    </div>
+  `).join("");
+}
+
+function renderBodyStats() {
+  const container = document.getElementById("body-stats");
+  if (!bodyData.length) { container.innerHTML = ""; return; }
+
+  const sorted = [...bodyData].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const last = sorted[sorted.length - 1];
+  const first = sorted[0];
+  const min = Math.min(...bodyData.map(e => e.weight));
+  const max = Math.max(...bodyData.map(e => e.weight));
+  const diff = (last.weight - first.weight).toFixed(1);
+  const diffColor = diff <= 0 ? "var(--green)" : "var(--red)";
+
+  container.innerHTML = `
+    <div class="stat-box">
+      <div class="stat-label">Peso Attuale</div>
+      <div class="stat-val">${last.weight} <span class="stat-unit">kg</span></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Peso Minimo</div>
+      <div class="stat-val" style="color:var(--green)">${min} <span class="stat-unit">kg</span></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Peso Massimo</div>
+      <div class="stat-val" style="color:var(--accent2)">${max} <span class="stat-unit">kg</span></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Variazione Totale</div>
+      <div class="stat-val" style="color:${diffColor}">${diff > 0 ? "+" : ""}${diff} <span class="stat-unit">kg</span></div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Misurazioni</div>
+      <div class="stat-val">${bodyData.length} <span class="stat-unit">entries</span></div>
+    </div>
+  `;
+}
+
+function deleteBodyEntry(id) {
+  bodyData = bodyData.filter(e => e.id !== id);
+  localStorage.setItem("body_data", JSON.stringify(bodyData));
+  renderBodyEntries();
+  renderBodyStats();
+}
+
+// ── WORKOUTS DEFAULT DATA ─────────────────────────────────────────────
+const WORKOUTS_DEFAULT = [
+  {
+    id: "A", name: "Sessione A", muscles: "Petto · Bicipiti · Tricipiti",
+    groups: [
+      { name: "PETTORALI", exercises: [
+        { name: "Spinte manubri P.P", detail: "4×8 RM", type: "multi" },
+        { name: "Spinte manubri P.I 30°", detail: "3×10 RM", type: "multi" },
+        { name: "Croci manubri P.I 30°", detail: "3×10 RM", type: "mono" },
+        { name: "Pectoral machine", detail: "3×12 + Superset Piegamenti", type: "mono" }
+      ]},
+      { name: "BICIPITI", exercises: [
+        { name: "Curl piedi bilanciere EZ", detail: "4×10 RM", type: "mono" },
+        { name: "Spyder curl panca 30°", detail: "3×8 RM", type: "mono" }
+      ]},
+      { name: "TRICIPITI", exercises: [
+        { name: "French press cavo basso", detail: "3×12 RM", type: "mono" },
+        { name: "Push down inverso", detail: "3×12 Stripping", type: "mono" }
+      ]}
+    ]
+  },
+  {
+    id: "B", name: "Sessione B", muscles: "Gambe · Spalle",
+    groups: [
+      { name: "GAMBE", exercises: [
+        { name: "Squat multipower", detail: "5×6/8/10/12/8 RM", type: "multi" },
+        { name: "Pressa 45°", detail: "3×8 RM", type: "multi" },
+        { name: "Leg extension", detail: "3×12 Stripping", type: "mono" },
+        { name: "Leg curl", detail: "3×12 fermo isometrico 2sec", type: "mono" },
+        { name: "Calf alla pressa", detail: "3×15 fermo isometrico 3sec", type: "mono" }
+      ]},
+      { name: "SPALLE", exercises: [
+        { name: "Military press", detail: "3×8 RM", type: "multi" },
+        { name: "Alzate frontali", detail: "3×12 RM", type: "mono" },
+        { name: "Alzate laterali", detail: "4×10 Stripping", type: "mono" },
+        { name: "Alzate posteriori", detail: "3×12", type: "mono" }
+      ]}
+    ]
+  },
+  {
+    id: "C", name: "Sessione C", muscles: "Dorsali · Bicipiti · Tricipiti",
+    groups: [
+      { name: "DORSALI", exercises: [
+        { name: "Lat machine Trazy bar", detail: "4×10 RM", type: "multi" },
+        { name: "Rematore bilancere", detail: "3×8 RM", type: "multi" },
+        { name: "Vertical traction", detail: "3×12 Stripping", type: "mono" },
+        { name: "T-Bar", detail: "3×8 fermo iso 2sec", type: "multi" }
+      ]},
+      { name: "BICIPITI", exercises: [
+        { name: "Panca scott bil Ez", detail: "4×8 RM", type: "mono" },
+        { name: "Curl panca 70°", detail: "3×10", type: "mono" }
+      ]},
+      { name: "TRICIPITI", exercises: [
+        { name: "Pushdown corda", detail: "3×15 RM", type: "mono" },
+        { name: "DIP su panca", detail: "3×Max", type: "multi" }
+      ]}
+    ]
+  }
+];
+
+</script>
+
+<!-- ── EXERCISE INFO MODAL ── -->
+<div class="modal-overlay" id="modal-exercise" onclick="closeModalOnBg(event,'modal-exercise')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-exercise')">✕</button>
+    <div class="modal-title" id="modal-ex-title">Esercizio</div>
+    <div class="modal-subtitle" id="modal-ex-subtitle"></div>
+    <div id="modal-ex-body"></div>
+  </div>
+</div>
+
+<!-- ── EDIT EXERCISE MODAL ── -->
+<div class="modal-overlay" id="modal-edit-ex" onclick="closeModalOnBg(event,'modal-edit-ex')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-edit-ex')">✕</button>
+    <div class="modal-title">Modifica Esercizio</div>
+    <div class="modal-subtitle">Cambia nome, serie/reps e tipo</div>
+    <input type="hidden" id="edit-ex-workout">
+    <input type="hidden" id="edit-ex-group">
+    <input type="hidden" id="edit-ex-index">
+    <div class="modal-form-row">
+      <div class="form-group" style="flex:2">
+        <label>Nome Esercizio</label>
+        <input type="text" id="edit-ex-name" placeholder="es. Curl bilanciere EZ">
+      </div>
+      <div class="form-group">
+        <label>Serie × Reps</label>
+        <input type="text" id="edit-ex-detail" placeholder="es. 4×10 RM">
+      </div>
+    </div>
+    <div class="modal-form-row">
+      <div class="form-group">
+        <label>Tipo</label>
+        <select id="edit-ex-type">
+          <option value="multi">Multi-articolare ❖ (3' recupero)</option>
+          <option value="mono">Mono-articolare □ (1'30 recupero)</option>
+        </select>
+      </div>
+    </div>
+    <button class="modal-save-btn" onclick="saveEditExercise()">SALVA MODIFICHE</button>
+    <button class="modal-danger-btn" onclick="deleteExercise()">Elimina esercizio</button>
+  </div>
+</div>
+
+<!-- ── ADD EXERCISE MODAL ── -->
+<div class="modal-overlay" id="modal-add-ex" onclick="closeModalOnBg(event,'modal-add-ex')">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-add-ex')">✕</button>
+    <div class="modal-title">Nuovo Esercizio</div>
+    <div class="modal-subtitle">Aggiungilo a una sessione e gruppo esistente</div>
+    <div class="modal-form-row">
+      <div class="form-group">
+        <label>Sessione</label>
+        <select id="add-ex-workout">
+          <option value="A">Sessione A — Petto/Bicipiti/Tricipiti</option>
+          <option value="B">Sessione B — Gambe/Spalle</option>
+          <option value="C">Sessione C — Dorsali/Bicipiti/Tricipiti</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Gruppo Muscolare</label>
+        <select id="add-ex-group">
+          <option value="PETTORALI">PETTORALI</option>
+          <option value="BICIPITI">BICIPITI</option>
+          <option value="TRICIPITI">TRICIPITI</option>
+          <option value="GAMBE">GAMBE</option>
+          <option value="SPALLE">SPALLE</option>
+          <option value="DORSALI">DORSALI</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-form-row">
+      <div class="form-group" style="flex:2">
+        <label>Nome Esercizio</label>
+        <input type="text" id="add-ex-name" placeholder="es. Cable fly basso">
+      </div>
+      <div class="form-group">
+        <label>Serie × Reps</label>
+        <input type="text" id="add-ex-detail" placeholder="es. 3×12 RM">
+      </div>
+    </div>
+    <div class="modal-form-row">
+      <div class="form-group">
+        <label>Tipo</label>
+        <select id="add-ex-type">
+          <option value="multi">Multi-articolare ❖ (3' recupero)</option>
+          <option value="mono">Mono-articolare □ (1'30 recupero)</option>
+        </select>
+      </div>
+    </div>
+    <button class="modal-save-btn" onclick="addNewExercise()">+ AGGIUNGI ESERCIZIO</button>
+  </div>
+</div>
+
+<!-- ── PHOTO MODAL ── -->
+<div class="modal-overlay" id="modal-photo" onclick="closeModalOnBg(event,'modal-photo')">
+  <div class="modal-box" style="max-width:700px">
+    <button class="modal-close" onclick="closeModal('modal-photo')">✕</button>
+    <div class="modal-title">📷 Foto</div>
+    <div class="modal-subtitle" id="modal-photo-date"></div>
+    <div id="modal-photo-content" style="text-align:center; margin-top:16px;"></div>
+  </div>
+</div>
+
+</body>
+</html>
